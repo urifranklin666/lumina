@@ -1,0 +1,20 @@
+{
+  "%n layers": { "one": "%n Ebene", "other": "%n Ebenen" },
+  "Effect Name": "Effektname",
+  "Play": "Wiedergabe",
+  "Pause": "Pause",
+  "Surprise Me": "Überrasch mich",
+  "Mutate": "Mutieren",
+  "Undo": "Rückgängig",
+  "GLSL Code": "GLSL-Code",
+  "Save to SnapKam": "In SnapKam speichern",
+  "Export…": "Exportieren…",
+  "Build": "Bauen",
+  "Starter Presets": "Vorlagen",
+  "+ Add Layer": "+ Ebene hinzufügen",
+  "Layer": "Ebene",
+  "Lens Warp": "Linse",
+  "Polish": "Feinschliff",
+  "Color Palette": "Farbpalette",
+  "SnapKam Strength": "SnapKam-Stärke"
+}

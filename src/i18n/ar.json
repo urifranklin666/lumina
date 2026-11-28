@@ -1,0 +1,23 @@
+{
+  "%n layers": {
+    "zero": "%n طبقات",
+    "one": "طبقة واحدة",
+    "two": "طبقتان",
+    "few": "%n طبقات",
+    "many": "%n طبقة",
+    "other": "%n طبقة"
+  },
+  "Effect Name": "اسم التأثير",
+  "Play": "تشغيل",
+  "Pause": "إيقاف مؤقت",
+  "Surprise Me": "فاجئني",
+  "Mutate": "تطوير",
+  "Undo": "تراجع",
+  "GLSL Code": "كود GLSL",
+  "Save to SnapKam": "حفظ في SnapKam",
+  "Export…": "تصدير…",
+  "Build": "بناء",
+  "Layer": "طبقة",
+  "Lens Warp": "عدسة",
+  "Polish": "لمسات"
+}

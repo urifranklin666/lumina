@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Lumina
+Name[da]=Lumina
+Name[es]=Lumina
+Name[fr]=Lumina
+Name[de]=Lumina
+Name[ar]=Lumina
+Comment=Visual GLSL shader studio for SnapKam and standalone effects
+Comment[da]=Visuelt GLSL-shaderstudie til SnapKam og effekter
+Comment[es]=Estudio visual de shaders GLSL para SnapKam
+Comment[fr]=Studio visuel de shaders GLSL pour SnapKam
+Comment[de]=Visuelles GLSL-Shader-Studio für SnapKam
+Comment[ar]=استوديو شيدرز GLSL مرئي لتطبيق SnapKam
+Exec=lumina %f
+Icon=lumina
+Terminal=false
+Categories=Graphics;AudioVideo;
+StartupWMClass=lumina

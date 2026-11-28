@@ -1,0 +1,29 @@
+QT += core gui qml quick quickcontrols2 multimedia dbus
+CONFIG += c++17 release link_pkgconfig
+PKGCONFIG += egl glesv2
+TARGET = lumina
+TEMPLATE = app
+
+HEADERS += \
+    src/backend.h \
+    src/cli.h \
+    src/filepicker.h \
+    src/gpurenderer.h \
+    src/portalfilepicker.h \
+    src/previewitem.h \
+    src/shaderbuilder.h \
+    src/theme.h \
+    src/translator.h
+
+SOURCES += \
+    src/main.cpp \
+    src/backend.cpp \
+    src/cli.cpp \
+    src/gpurenderer.cpp \
+    src/portalfilepicker.cpp \
+    src/previewitem.cpp \
+    src/shaderbuilder.cpp \
+    src/theme.cpp \
+    src/translator.cpp
+
+RESOURCES += src/resources.qrc

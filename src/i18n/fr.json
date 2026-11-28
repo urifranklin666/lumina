@@ -1,0 +1,20 @@
+{
+  "%n layers": { "one": "%n calque", "many": "%n calques", "other": "%n calques" },
+  "Effect Name": "Nom de l'effet",
+  "Play": "Lecture",
+  "Pause": "Pause",
+  "Surprise Me": "Surprends-moi",
+  "Mutate": "Muter",
+  "Undo": "Annuler",
+  "GLSL Code": "Code GLSL",
+  "Save to SnapKam": "Enregistrer dans SnapKam",
+  "Export…": "Exporter…",
+  "Build": "Créer",
+  "Starter Presets": "Modèles",
+  "+ Add Layer": "+ Ajouter un calque",
+  "Layer": "Calque",
+  "Lens Warp": "Lentille",
+  "Polish": "Finition",
+  "Color Palette": "Palette de couleurs",
+  "SnapKam Strength": "Intensité SnapKam"
+}

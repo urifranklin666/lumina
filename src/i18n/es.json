@@ -1,0 +1,20 @@
+{
+  "%n layers": { "one": "%n capa", "other": "%n capas" },
+  "Effect Name": "Nombre del efecto",
+  "Play": "Reproducir",
+  "Pause": "Pausar",
+  "Surprise Me": "Sorpréndeme",
+  "Mutate": "Mutar",
+  "Undo": "Deshacer",
+  "GLSL Code": "Código GLSL",
+  "Save to SnapKam": "Guardar en SnapKam",
+  "Export…": "Exportar…",
+  "Build": "Crear",
+  "Starter Presets": "Ajustes iniciales",
+  "+ Add Layer": "+ Añadir capa",
+  "Layer": "Capa",
+  "Lens Warp": "Lente",
+  "Polish": "Acabado",
+  "Color Palette": "Paleta de color",
+  "SnapKam Strength": "Intensidad SnapKam"
+}
