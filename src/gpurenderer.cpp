@@ -105,274 +105,54 @@ void uploadTexture(unsigned tex, const QImage &img, bool gray) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 }
 
-void drawSubjectSilhouette(QPainter &p, const QSize &size, double t, bool maskOnly) {
+void drawStudioOrbs(QPainter &p, const QSize &size, double t, bool maskOnly) {
     const double w = size.width();
     const double h = size.height();
-    // Natural upper-body sway + gentle hand wave so motion trails & segmentation masks look lifelike.
-    const double swayX = std::sin(t * 1.1) * w * 0.028;
-    const double bobY = std::cos(t * 2.2) * h * 0.009;
-    const double cx = w * 0.48 + swayX;
-    const double headCy = h * 0.34 + bobY;
-    const double headRx = h * 0.105;
-    const double headRy = h * 0.138;
-    const double neckTopY = headCy + headRy * 0.82;
-    const double shoulderY = headCy + headRy * 1.58;
 
-    // Anatomically tapered head & jaw contour (rounded cranium -> cheekbones -> chin)
-    QPainterPath headPath;
-    headPath.moveTo(cx, headCy - headRy);
-    headPath.cubicTo(cx + headRx * 0.92, headCy - headRy,
-                     cx + headRx * 1.04, headCy - headRy * 0.25,
-                     cx + headRx * 0.94, headCy + headRy * 0.22);
-    headPath.cubicTo(cx + headRx * 0.84, headCy + headRy * 0.68,
-                     cx + headRx * 0.42, headCy + headRy * 0.98,
-                     cx, headCy + headRy);
-    headPath.cubicTo(cx - headRx * 0.42, headCy + headRy * 0.98,
-                     cx - headRx * 0.84, headCy + headRy * 0.68,
-                     cx - headRx * 0.94, headCy + headRy * 0.22);
-    headPath.cubicTo(cx - headRx * 1.04, headCy - headRy * 0.25,
-                     cx - headRx * 0.92, headCy - headRy,
-                     cx, headCy - headRy);
-    headPath.closeSubpath();
-
-    // Swept hair silhouette with natural crown volume & side part
-    QPainterPath hairBackPath;
-    hairBackPath.moveTo(cx - headRx * 1.06, headCy + headRy * 0.12);
-    hairBackPath.cubicTo(cx - headRx * 1.22, headCy - headRy * 0.65,
-                         cx - headRx * 0.78, headCy - headRy * 1.28,
-                         cx + headRx * 0.05, headCy - headRy * 1.24);
-    hairBackPath.cubicTo(cx + headRx * 0.88, headCy - headRy * 1.22,
-                         cx + headRx * 1.20, headCy - headRy * 0.58,
-                         cx + headRx * 1.05, headCy + headRy * 0.12);
-    hairBackPath.closeSubpath();
-
-    QPainterPath hairFrontPath;
-    hairFrontPath.moveTo(cx - headRx * 1.02, headCy - headRy * 0.08);
-    hairFrontPath.cubicTo(cx - headRx * 1.12, headCy - headRy * 0.82,
-                          cx - headRx * 0.55, headCy - headRy * 1.24,
-                          cx + headRx * 0.12, headCy - headRy * 1.20);
-    hairFrontPath.cubicTo(cx + headRx * 0.85, headCy - headRy * 1.16,
-                          cx + headRx * 1.10, headCy - headRy * 0.68,
-                          cx + headRx * 1.00, headCy - headRy * 0.10);
-    hairFrontPath.cubicTo(cx + headRx * 0.72, headCy - headRy * 0.58,
-                          cx + headRx * 0.18, headCy - headRy * 0.52,
-                          cx - headRx * 0.32, headCy - headRy * 0.68);
-    hairFrontPath.cubicTo(cx - headRx * 0.68, headCy - headRy * 0.54,
-                          cx - headRx * 0.88, headCy - headRy * 0.34,
-                          cx - headRx * 1.02, headCy - headRy * 0.08);
-    hairFrontPath.closeSubpath();
-
-    // Neck & trapezius transition
-    QPainterPath neckPath;
-    neckPath.moveTo(cx - headRx * 0.38, neckTopY);
-    neckPath.cubicTo(cx - headRx * 0.38, shoulderY - h * 0.03,
-                     cx - headRx * 0.62, shoulderY - h * 0.01,
-                     cx - headRx * 0.75, shoulderY + h * 0.02);
-    neckPath.lineTo(cx + headRx * 0.75, shoulderY + h * 0.02);
-    neckPath.cubicTo(cx + headRx * 0.62, shoulderY - h * 0.01,
-                     cx + headRx * 0.38, shoulderY - h * 0.03,
-                     cx + headRx * 0.38, neckTopY);
-    neckPath.closeSubpath();
-
-    // Natural sloped shoulders, upper arms, and torso
-    const double shHalfW = headRx * 2.15;
-    QPainterPath torsoPath;
-    torsoPath.moveTo(cx - shHalfW * 1.22, h * 1.03);
-    torsoPath.cubicTo(cx - shHalfW * 1.18, shoulderY + h * 0.18,
-                      cx - shHalfW * 1.08, shoulderY + h * 0.04,
-                      cx - shHalfW * 0.86, shoulderY);
-    torsoPath.cubicTo(cx - shHalfW * 0.52, shoulderY - h * 0.025,
-                      cx - headRx * 0.72, shoulderY - h * 0.02,
-                      cx, shoulderY - h * 0.01);
-    torsoPath.cubicTo(cx + headRx * 0.72, shoulderY - h * 0.02,
-                      cx + shHalfW * 0.52, shoulderY - h * 0.025,
-                      cx + shHalfW * 0.86, shoulderY);
-    torsoPath.cubicTo(cx + shHalfW * 1.06, shoulderY + h * 0.04,
-                      cx + shHalfW * 1.14, shoulderY + h * 0.18,
-                      cx + shHalfW * 1.18, h * 1.03);
-    torsoPath.closeSubpath();
-
-    // Raised waving forearm + open hand with thumb & fingers on viewer's right
-    const double waveDeg = std::sin(t * 2.6) * 11.0;
-    const QPointF elbowPivot(cx + shHalfW * 1.02, shoulderY + h * 0.28);
-
-    auto drawWavingArm = [&](QPainter &painter, bool whiteMask) {
-        painter.save();
-        painter.translate(elbowPivot);
-        painter.rotate(-16.0 + waveDeg);
-
-        const double armW = headRx * 0.54;
-        const double forearmLen = h * 0.26;
-
-        // Forearm sleeve + wrist
-        QPainterPath forearm;
-        forearm.addRoundedRect(QRectF(-armW * 0.5, -forearmLen, armW, forearmLen + armW * 0.4), armW * 0.45, armW * 0.45);
-
-        // Palm + 4 fingers + thumb (WindingFill so overlapping fingers never XOR-punch holes)
-        const double palmW = headRx * 0.62;
-        const double palmH = headRx * 0.62;
-        const double palmTop = -forearmLen - palmH * 0.78;
-        QPainterPath hand;
-        hand.setFillRule(Qt::WindingFill);
-        hand.addRoundedRect(QRectF(-palmW * 0.5, palmTop, palmW, palmH), palmW * 0.28, palmW * 0.28);
-        // Thumb pointing inward
-        hand.addRoundedRect(QRectF(-palmW * 0.82, palmTop + palmH * 0.22, palmW * 0.44, palmH * 0.26), 5, 5);
-        // Four fingers
-        const double fw = palmW * 0.20;
-        for (int f = 0; f < 4; ++f) {
-            const double fx = -palmW * 0.46 + f * (palmW * 0.245);
-            const double fh = palmH * ((f == 1 || f == 2) ? 0.68 : 0.56);
-            hand.addRoundedRect(QRectF(fx, palmTop - fh + 4.0, fw, fh), fw * 0.48, fw * 0.48);
-        }
-
-        if (whiteMask) {
-            painter.setPen(Qt::NoPen);
-            painter.setBrush(Qt::white);
-            painter.drawPath(forearm);
-            painter.drawPath(hand);
-        } else {
-            painter.setPen(QPen(QColor("#0f172a"), 2.0));
-            painter.setBrush(QColor("#eab392"));
-            painter.drawPath(hand);
-
-            QLinearGradient sleeveGrad(-armW * 0.5, -forearmLen, armW * 0.5, 0);
-            sleeveGrad.setColorAt(0.0, QColor("#6d28d9"));
-            sleeveGrad.setColorAt(1.0, QColor("#be185d"));
-            painter.setBrush(sleeveGrad);
-            painter.drawPath(forearm);
-        }
-        painter.restore();
+    struct OrbSpec {
+        double bx, by, radiusFrac, freqX, freqY;
+        const char *innerHex;
+        const char *outerHex;
+    };
+    static const OrbSpec orbs[] = {
+        {0.50, 0.50, 0.21, 0.85, 1.15, "#38bdf8", "#6366f1"},
+        {0.30, 0.46, 0.13, 1.25, 0.95, "#f472b6", "#9333ea"},
+        {0.70, 0.54, 0.14, 1.05, 1.35, "#facc15", "#f97316"},
     };
 
-    const QRectF leftEar(cx - headRx * 1.08, headCy - headRy * 0.06, headRx * 0.24, headRy * 0.34);
-    const QRectF rightEar(cx + headRx * 0.84, headCy - headRy * 0.06, headRx * 0.24, headRy * 0.34);
+    for (int i = 0; i < 3; ++i) {
+        const auto &o = orbs[i];
+        const QPointF center(w * o.bx + std::sin(t * o.freqX + i * 2.1) * w * 0.09,
+                             h * o.by + std::cos(t * o.freqY + i * 1.7) * h * 0.08);
+        const double r = h * o.radiusFrac;
 
-    if (maskOnly) {
+        if (maskOnly) {
+            p.setPen(Qt::NoPen);
+            p.setBrush(Qt::white);
+            p.drawEllipse(center, r, r);
+            continue;
+        }
+
+        // Soft outer halo
+        QRadialGradient halo(center, r * 1.85);
+        QColor hc(QString::fromLatin1(o.outerHex));
+        hc.setAlpha(95);
+        halo.setColorAt(0.0, hc);
+        halo.setColorAt(1.0, QColor(0, 0, 0, 0));
         p.setPen(Qt::NoPen);
-        p.setBrush(Qt::white);
-        p.drawPath(hairBackPath);
-        p.drawPath(torsoPath);
-        drawWavingArm(p, true);
-        p.drawPath(neckPath);
-        p.drawEllipse(leftEar);
-        p.drawEllipse(rightEar);
-        p.drawPath(headPath);
-        p.drawPath(hairFrontPath);
-        return;
+        p.setBrush(halo);
+        p.drawEllipse(center, r * 1.85, r * 1.85);
+
+        // Crisp luminous sphere with rim for edge-aura & refraction shaders
+        QRadialGradient sphere(center - QPointF(r * 0.28, r * 0.28), r * 1.25);
+        sphere.setColorAt(0.0, QColor("#ffffff"));
+        sphere.setColorAt(0.28, QColor(QString::fromLatin1(o.innerHex)));
+        sphere.setColorAt(0.85, QColor(QString::fromLatin1(o.outerHex)));
+        sphere.setColorAt(1.0, QColor("#090d16"));
+        p.setPen(QPen(QColor(255, 255, 255, 140), 2.0));
+        p.setBrush(sphere);
+        p.drawEllipse(center, r, r);
     }
-
-    // Back hair volume
-    p.setPen(Qt::NoPen);
-    p.setBrush(QColor("#18132c"));
-    p.drawPath(hairBackPath);
-
-    // Neck + soft chin shadow (drawn before jacket & collar so it tucks cleanly inside the shirt)
-    QLinearGradient neckGrad(cx, neckTopY, cx, shoulderY + h * 0.04);
-    neckGrad.setColorAt(0.0, QColor("#b97b5d"));
-    neckGrad.setColorAt(0.4, QColor("#dfa686"));
-    neckGrad.setColorAt(1.0, QColor("#d59a7a"));
-    p.setPen(Qt::NoPen);
-    p.setBrush(neckGrad);
-    p.drawPath(neckPath);
-
-    // Hoodie / jacket torso + inner crew-neck shirt + lapel seams for crisp edge detection
-    QLinearGradient jacket(cx - shHalfW, shoulderY, cx + shHalfW, h);
-    jacket.setColorAt(0.0, QColor("#2563eb"));
-    jacket.setColorAt(0.52, QColor("#6d28d9"));
-    jacket.setColorAt(1.0, QColor("#db2777"));
-    p.setPen(QPen(QColor(255, 255, 255, 60), 2.0));
-    p.setBrush(jacket);
-    p.drawPath(torsoPath);
-
-    // Inner crew-neck tee triangle + skin neckline scoop
-    QPainterPath teePath;
-    teePath.moveTo(cx - headRx * 0.62, shoulderY - h * 0.005);
-    teePath.lineTo(cx + headRx * 0.62, shoulderY - h * 0.005);
-    teePath.lineTo(cx + headRx * 0.34, h * 1.03);
-    teePath.lineTo(cx - headRx * 0.34, h * 1.03);
-    teePath.closeSubpath();
-    p.setPen(QPen(QColor("#0f172a"), 2.0));
-    p.setBrush(QColor("#f8fafc"));
-    p.drawPath(teePath);
-
-    QPainterPath necklineScoop;
-    necklineScoop.moveTo(cx - headRx * 0.48, shoulderY - h * 0.01);
-    necklineScoop.quadTo(cx, shoulderY + h * 0.09, cx + headRx * 0.48, shoulderY - h * 0.01);
-    necklineScoop.closeSubpath();
-    p.setPen(QPen(QColor("#cbd5e1"), 2.0));
-    p.setBrush(QColor("#d89c7c"));
-    p.drawPath(necklineScoop);
-
-    // Sleeve / torso separation seams
-    p.setPen(QPen(QColor(15, 23, 42, 130), 2.2));
-    p.drawLine(QPointF(cx - shHalfW * 0.68, shoulderY + h * 0.11), QPointF(cx - shHalfW * 0.76, h * 1.02));
-    p.drawLine(QPointF(cx + shHalfW * 0.68, shoulderY + h * 0.11), QPointF(cx + shHalfW * 0.74, h * 1.02));
-
-    // Waving forearm & hand
-    drawWavingArm(p, false);
-
-    // Ears
-    p.setBrush(QColor("#d99c7c"));
-    p.drawEllipse(leftEar);
-    p.drawEllipse(rightEar);
-
-    // Face skin
-    QRadialGradient skin(cx - headRx * 0.18, headCy - headRy * 0.18, headRy * 1.35);
-    skin.setColorAt(0.0, QColor("#f8d2b2"));
-    skin.setColorAt(0.7, QColor("#e7ae8c"));
-    skin.setColorAt(1.0, QColor("#c88868"));
-    p.setPen(QPen(QColor(30, 20, 40, 90), 1.6));
-    p.setBrush(skin);
-    p.drawPath(headPath);
-
-    // Eyebrows
-    p.setPen(QPen(QColor("#231942"), 3.0, Qt::SolidLine, Qt::RoundCap));
-    const double eyeY = headCy - headRy * 0.06;
-    const double eyeOffX = headRx * 0.40;
-    p.drawLine(QPointF(cx - eyeOffX - headRx * 0.18, eyeY - headRy * 0.15),
-               QPointF(cx - eyeOffX + headRx * 0.16, eyeY - headRy * 0.18));
-    p.drawLine(QPointF(cx + eyeOffX - headRx * 0.16, eyeY - headRy * 0.18),
-               QPointF(cx + eyeOffX + headRx * 0.18, eyeY - headRy * 0.15));
-
-    // Eyes with iris & catchlight
-    for (int side : {-1, 1}) {
-        const double ex = cx + side * eyeOffX;
-        p.setPen(QPen(QColor("#1e1b4b"), 1.4));
-        p.setBrush(QColor("#ffffff"));
-        p.drawEllipse(QPointF(ex, eyeY), headRx * 0.17, headRy * 0.085);
-        p.setPen(Qt::NoPen);
-        p.setBrush(QColor("#3b82f6"));
-        p.drawEllipse(QPointF(ex, eyeY), headRx * 0.085, headRy * 0.075);
-        p.setBrush(QColor("#0f172a"));
-        p.drawEllipse(QPointF(ex, eyeY), headRx * 0.048, headRy * 0.045);
-        p.setBrush(QColor("#ffffff"));
-        p.drawEllipse(QPointF(ex - headRx * 0.028, eyeY - headRy * 0.025), headRx * 0.024, headRy * 0.022);
-    }
-
-    // Nose bridge & tip
-    QPainterPath nose;
-    nose.moveTo(cx, eyeY + headRy * 0.04);
-    nose.lineTo(cx - headRx * 0.07, headCy + headRy * 0.24);
-    nose.quadTo(cx, headCy + headRy * 0.29, cx + headRx * 0.08, headCy + headRy * 0.24);
-    p.setPen(QPen(QColor(150, 92, 68, 170), 2.0, Qt::SolidLine, Qt::RoundCap));
-    p.setBrush(Qt::NoBrush);
-    p.drawPath(nose);
-
-    // Natural smile
-    QPainterPath smile;
-    smile.moveTo(cx - headRx * 0.24, headCy + headRy * 0.46);
-    smile.quadTo(cx, headCy + headRy * 0.60, cx + headRx * 0.24, headCy + headRy * 0.46);
-    p.setPen(QPen(QColor("#9f3a4b"), 2.8, Qt::SolidLine, Qt::RoundCap));
-    p.drawPath(smile);
-
-    // Front swept hair
-    QLinearGradient hairGrad(cx - headRx, headCy - headRy * 1.2, cx + headRx, headCy);
-    hairGrad.setColorAt(0.0, QColor("#312e81"));
-    hairGrad.setColorAt(0.5, QColor("#1e1b4b"));
-    hairGrad.setColorAt(1.0, QColor("#0f172a"));
-    p.setPen(Qt::NoPen);
-    p.setBrush(hairGrad);
-    p.drawPath(hairFrontPath);
 }
 
 } // namespace
@@ -682,31 +462,14 @@ QImage GpuRenderer::makeBackdrop(BackdropKind kind, const QSize &size, double ti
         return img;
     }
 
-    // StudioPortrait: animated twilight studio room + moving subject
+    // Drifting luminous orbs on a deep studio twilight gradient (no person cutout)
     QLinearGradient bg(0, 0, size.width(), size.height());
-    bg.setColorAt(0.0, QColor("#0f172a"));
-    bg.setColorAt(0.5, QColor("#1e1b4b"));
-    bg.setColorAt(1.0, QColor("#311042"));
+    bg.setColorAt(0.0, QColor("#090d16"));
+    bg.setColorAt(0.5, QColor("#111629"));
+    bg.setColorAt(1.0, QColor("#1b1029"));
     p.fillRect(img.rect(), bg);
 
-    // Soft floating studio lights behind subject
-    for (int i = 0; i < 3; ++i) {
-        const double phase = timeSeconds * (0.45 + i * 0.2) + i * 2.1;
-        const QPointF orb(size.width() * (0.25 + 0.25 * i) + std::sin(phase) * size.width() * 0.08,
-                          size.height() * (0.28 + 0.14 * (i % 2)) + std::cos(phase * 0.8) * size.height() * 0.06);
-        const double rad = size.height() * 0.28;
-        QRadialGradient glow(orb, rad);
-        const QColor c = (i == 0) ? QColor(56, 189, 248, 95)
-                       : (i == 1) ? QColor(244, 114, 182, 95)
-                                  : QColor(250, 204, 21, 80);
-        glow.setColorAt(0.0, c);
-        glow.setColorAt(1.0, QColor(0, 0, 0, 0));
-        p.setPen(Qt::NoPen);
-        p.setBrush(glow);
-        p.drawEllipse(orb, rad, rad);
-    }
-
-    drawSubjectSilhouette(p, size, timeSeconds, false);
+    drawStudioOrbs(p, size, timeSeconds, false);
     return img;
 }
 
@@ -715,6 +478,6 @@ QImage GpuRenderer::makePortraitMask(const QSize &size, double timeSeconds) {
     mask.fill(0);
     QPainter p(&mask);
     p.setRenderHint(QPainter::Antialiasing, true);
-    drawSubjectSilhouette(p, size, timeSeconds, true);
+    drawStudioOrbs(p, size, timeSeconds, true);
     return mask;
 }

@@ -702,7 +702,7 @@ ApplicationWindow {
 
                             Repeater {
                                 model: [
-                                    { mode: 0, label: qsTr("Portrait") },
+                                    { mode: 0, label: qsTr("Orbs") },
                                     { mode: 1, label: qsTr("Grid") },
                                     { mode: 2, label: qsTr("Dark") }
                                 ]
