@@ -40,6 +40,7 @@ class Backend : public QObject {
     Q_PROPERTY(QVariantMap warp READ warp NOTIFY documentChanged)
     Q_PROPERTY(QVariantMap polish READ polish NOTIFY documentChanged)
     Q_PROPERTY(bool customCodeMode READ customCodeMode NOTIFY documentChanged)
+    Q_PROPERTY(bool cameraOccluded READ cameraOccluded NOTIFY documentChanged)
 
     Q_PROPERTY(QString generatedGlsl READ generatedGlsl NOTIFY documentChanged)
     Q_PROPERTY(QString standaloneGlsl READ standaloneGlsl NOTIFY documentChanged)
@@ -101,6 +102,7 @@ public:
     QVariantMap warp() const;
     QVariantMap polish() const;
     bool customCodeMode() const { return m_doc.customCodeMode; }
+    bool cameraOccluded() const;
 
     QString generatedGlsl() const { return m_cachedSnapKamGlsl; }
     QString standaloneGlsl() const { return ShaderBuilder::generate(m_doc, ShaderFormat::StandaloneGLES3, false); }
@@ -136,6 +138,7 @@ public:
     Q_INVOKABLE void setPolishField(const QString &field, const QVariant &value);
     Q_INVOKABLE void resetWarp();
     Q_INVOKABLE void resetPolish();
+    Q_INVOKABLE void blendOverCamera();
 
     Q_INVOKABLE void setCustomGlsl(const QString &code);
     Q_INVOKABLE void exitCustomCodeMode();

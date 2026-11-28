@@ -399,26 +399,27 @@ QVariantList ShaderBuilder::palettesVariant() {
 }
 
 QVariantList ShaderBuilder::layerKindsVariant() {
-    struct Entry { const char *id; const char *name; const char *hint; };
+    struct Entry { const char *id; const char *name; const char *role; const char *hint; };
     static const Entry entries[] = {
-        {"camera", "Camera Picture", "Live camera image with optional flow & posterize"},
-        {"trails", "Prism Trails", "Drifting rainbow feedback echo behind motion"},
-        {"edge_aura", "Neon Edge Aura", "Glowing outlines & expanding energy halo"},
-        {"liquid_chrome", "Liquid Chrome", "Iridescent oil-on-water metallic bands"},
-        {"voronoi_glass", "Stained Crystal", "Cellular Voronoi glass refraction & veins"},
-        {"aurora_fbm", "Aurora Clouds", "Silky domain-warped cosmic mist"},
-        {"plasma", "Electric Plasma", "Harmonic psychedelic wave interference"},
-        {"gyroid_3d", "3D Quantum Gyroid", "Raymarched 3D organic labyrinth"},
-        {"torus_3d", "3D Neon Portal", "Raymarched 3D glowing ring"},
-        {"synthwave", "Synthwave Grid", "80s perspective grid & retro sun"},
-        {"caustics", "Ocean Caustics", "Dancing underwater light beams"},
-        {"star_tunnel", "Hyperspace Warp", "Flying 3D starfield & spiral vortex"},
+        {"camera", "Camera Picture", "Webcam FX", "Warps, posterizes, or color-maps your live camera"},
+        {"trails", "Prism Trails", "Webcam FX", "Leaves drifting rainbow ghost echoes when you move"},
+        {"edge_aura", "Neon Edge Aura", "Webcam FX", "Traces your outline & hands with glowing neon"},
+        {"liquid_chrome", "Liquid Chrome", "Webcam FX", "Melts your webcam into iridescent liquid metal"},
+        {"voronoi_glass", "Stained Crystal", "Webcam FX", "Refracts your webcam through Voronoi stained glass"},
+        {"aurora_fbm", "Aurora Clouds", "Overlay / BG", "Silky cosmic ribbons (blend over cam or use On: Background)"},
+        {"plasma", "Electric Plasma", "Overlay / BG", "Harmonic wave interference (great as Screen/Overlay or BG)"},
+        {"gyroid_3d", "3D Quantum Gyroid", "Overlay / BG", "Raymarched 3D organic labyrinth"},
+        {"torus_3d", "3D Neon Portal", "Overlay / BG", "Raymarched 3D glowing ring behind or around you"},
+        {"synthwave", "Synthwave Grid", "Overlay / BG", "80s perspective grid & retro sun virtual background"},
+        {"caustics", "Ocean Caustics", "Overlay / BG", "Bathes you or your background in underwater light beams"},
+        {"star_tunnel", "Hyperspace Warp", "Overlay / BG", "Flying 3D starfield & spiral vortex"},
     };
     QVariantList out;
     for (const auto &e : entries) {
         QVariantMap m;
         m.insert(QStringLiteral("id"), QString::fromLatin1(e.id));
         m.insert(QStringLiteral("name"), QString::fromLatin1(e.name));
+        m.insert(QStringLiteral("role"), QString::fromLatin1(e.role));
         m.insert(QStringLiteral("hint"), QString::fromLatin1(e.hint));
         out.append(m);
     }
@@ -572,6 +573,28 @@ QList<EffectDocument> ShaderBuilder::builtinPresets() {
         d.polish.grain = 0.14;
         d.polish.vignette = 0.45;
         d.polish.contrast = 1.18;
+        list.append(d);
+    }
+
+    // 5b. Thermal Predator Vision (Camera mapped through Infrared palette)
+    {
+        EffectDocument d;
+        d.id = QStringLiteral("thermal-vision");
+        d.title = QStringLiteral("Infrared Thermal Cam");
+        d.category = QStringLiteral("Camera");
+        d.summary = QStringLiteral("Maps live webcam brightness into FLIR thermal heat colors.");
+        LayerSpec cam = defaultLayer(QStringLiteral("camera"), QStringLiteral("Thermal Sensor"));
+        cam.paletteId = QStringLiteral("infrared");
+        cam.colorCycles = 1.15;
+        cam.glow = 1.15;
+        cam.warp = 0.0;
+        LayerSpec edges = defaultLayer(QStringLiteral("edge_aura"), QStringLiteral("Heat Contours"));
+        edges.blendMode = QStringLiteral("add");
+        edges.opacity = 0.45;
+        edges.paletteId = QStringLiteral("golden");
+        d.layers = {cam, edges};
+        d.polish.scanlines = 0.25;
+        d.polish.vignette = 0.35;
         list.append(d);
     }
 

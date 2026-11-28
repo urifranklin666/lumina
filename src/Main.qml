@@ -368,8 +368,8 @@ ApplicationWindow {
                                     Material.accent: theme.accent
                                     Material.roundedScale: theme.radius
                                     model: backend.presets
-                                    textRole: "title"
-                                    font.pixelSize: 12
+                                    textRole: "label"
+                                    font.pixelSize: 11
                                     onActivated: function(idx) {
                                         const item = backend.presets[idx]
                                         if (item) backend.loadPreset(item.id)
@@ -763,12 +763,45 @@ ApplicationWindow {
                                     text: qsTr("Webcam")
                                     color: backend.backdropMode === 4 ? theme.accentForeground : "#d4d4d8"
                                     font.pixelSize: 11
+                                    font.weight: Font.Medium
                                 }
                                 MouseArea {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: backend.backdropMode = 4
+                                    onClicked: {
+                                        backend.refreshCameras()
+                                        backend.backdropMode = 4
+                                    }
                                 }
+                            }
+
+                            ComboBox {
+                                id: cameraPicker
+                                visible: backend.backdropMode === 4 && backend.cameras.length > 0
+                                Layout.preferredWidth: 175
+                                Layout.preferredHeight: 30
+                                Material.accent: theme.accent
+                                Material.roundedScale: theme.radius
+                                model: backend.cameras
+                                textRole: "description"
+                                font.pixelSize: 11
+                                currentIndex: backend.selectedCameraIndex
+                                onActivated: function(idx) {
+                                    backend.selectedCameraIndex = idx
+                                }
+                                ToolTip.visible: hovered
+                                ToolTip.text: qsTr("Choose which webcam device to preview")
+                            }
+
+                            ToolButton {
+                                visible: backend.backdropMode === 4
+                                Layout.preferredWidth: 26
+                                Layout.preferredHeight: 26
+                                text: "↻"
+                                font.pixelSize: 13
+                                onClicked: backend.refreshCameras()
+                                ToolTip.visible: hovered
+                                ToolTip.text: qsTr("Rescan connected webcams")
                             }
 
                             Item { Layout.fillWidth: true }
@@ -853,6 +886,43 @@ ApplicationWindow {
                                 text: qsTr("Use Visual Sliders")
                                 font.pixelSize: 11
                                 onClicked: backend.exitCustomCodeMode()
+                            }
+                        }
+                    }
+
+                    // Helpful banner when an opaque generative preset hides the webcam/portrait in 'All' mode
+                    Rectangle {
+                        visible: !backend.customCodeMode && backend.cameraOccluded && backend.whereMode === 0 && backend.backdropMode !== 2
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 34
+                        color: "#181824"
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
+                            spacing: 8
+
+                            Label {
+                                text: qsTr("This generative layer is 100% opaque — blend it over your camera or switch 'On:' to Background.")
+                                color: "#d4d4d8"
+                                font.pixelSize: 11
+                                elide: Text.ElideRight
+                                Layout.fillWidth: true
+                            }
+
+                            Button {
+                                flat: true
+                                text: qsTr("Blend Over Camera")
+                                font.pixelSize: 11
+                                onClicked: backend.blendOverCamera()
+                            }
+
+                            Button {
+                                flat: true
+                                text: qsTr("Use as Background")
+                                font.pixelSize: 11
+                                onClicked: backend.whereMode = 2
                             }
                         }
                     }
@@ -1605,11 +1675,21 @@ ApplicationWindow {
                                     anchors.fill: parent
                                     anchors.margins: 8
                                     spacing: 2
-                                    Label {
-                                        text: modelData.name
-                                        color: theme.accent
-                                        font.pixelSize: 12
-                                        font.weight: Font.Bold
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        Label {
+                                            text: modelData.name
+                                            color: theme.accent
+                                            font.pixelSize: 12
+                                            font.weight: Font.Bold
+                                            Layout.fillWidth: true
+                                        }
+                                        Label {
+                                            text: modelData.role || ""
+                                            color: "#a1a1aa"
+                                            font.pixelSize: 10
+                                            font.family: "monospace"
+                                        }
                                     }
                                     Label {
                                         text: modelData.hint

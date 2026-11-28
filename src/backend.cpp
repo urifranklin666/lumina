@@ -201,27 +201,57 @@ void Backend::setBackdropMode(int mode) {
 }
 
 void Backend::refreshCameras() {
+    const QString prevId = (m_selectedCameraIndex >= 0 && m_selectedCameraIndex < m_cameras.size())
+                               ? m_cameras.at(m_selectedCameraIndex).toMap().value(QStringLiteral("id")).toString()
+                               : QString();
+
     QVariantList list;
+    int preferredPhysical = -1;
+    int restoredIndex = -1;
     const auto devs = QMediaDevices::videoInputs();
-    for (const QCameraDevice &dev : devs) {
+    for (int i = 0; i < devs.size(); ++i) {
+        const QCameraDevice &dev = devs.at(i);
+        const QString id = QString::fromUtf8(dev.id());
+        const QString desc = dev.description();
         QVariantMap m;
-        m.insert(QStringLiteral("id"), QString::fromUtf8(dev.id()));
-        m.insert(QStringLiteral("description"), dev.description());
+        m.insert(QStringLiteral("id"), id);
+        m.insert(QStringLiteral("description"), desc);
         list.append(m);
+
+        if (!prevId.isEmpty() && id == prevId)
+            restoredIndex = i;
+
+        const bool looksVirtual = desc.contains(QStringLiteral("loopback"), Qt::CaseInsensitive) ||
+                                  desc.contains(QStringLiteral("SnapKam"), Qt::CaseInsensitive) ||
+                                  desc.contains(QStringLiteral("Dummy"), Qt::CaseInsensitive) ||
+                                  desc.contains(QStringLiteral("Virtual"), Qt::CaseInsensitive);
+        if (preferredPhysical < 0 && !looksVirtual)
+            preferredPhysical = i;
     }
     m_cameras = list;
-    if (m_selectedCameraIndex >= m_cameras.size())
+    if (restoredIndex >= 0)
+        m_selectedCameraIndex = restoredIndex;
+    else if (preferredPhysical >= 0)
+        m_selectedCameraIndex = preferredPhysical;
+    else
         m_selectedCameraIndex = 0;
     emit camerasChanged();
 }
 
 void Backend::setSelectedCameraIndex(int index) {
-    if (index < 0 || index >= m_cameras.size() || index == m_selectedCameraIndex)
+    if (index < 0 || index >= m_cameras.size())
         return;
+    const bool changed = (index != m_selectedCameraIndex);
     m_selectedCameraIndex = index;
-    emit camerasChanged();
-    if (m_backdropMode == 4)
+    if (changed)
+        emit camerasChanged();
+    const QString name = m_cameras.at(index).toMap().value(QStringLiteral("description")).toString();
+    if (m_backdropMode != 4) {
+        setBackdropMode(4);
+    } else if (changed) {
         startCameraCapture();
+    }
+    reportStatus(tr("Using camera: %1").arg(name));
 }
 
 void Backend::startCameraCapture() {
@@ -277,6 +307,10 @@ QVariantList Backend::presets() const {
         QVariantMap m;
         m.insert(QStringLiteral("id"), p.id);
         m.insert(QStringLiteral("title"), p.title);
+        m.insert(QStringLiteral("label"),
+                 p.category == QLatin1String("Camera")
+                     ? QStringLiteral("[Webcam FX] %1").arg(p.title)
+                     : QStringLiteral("[Background / Gen] %1").arg(p.title));
         m.insert(QStringLiteral("category"), p.category);
         m.insert(QStringLiteral("summary"), p.summary);
         out.append(m);
@@ -492,6 +526,55 @@ void Backend::resetWarp() {
     m_doc.customCodeMode = false;
     m_doc.warp = LensWarpSpec{};
     rebuildCachedShader(true);
+}
+
+bool Backend::cameraOccluded() const {
+    if (m_doc.customCodeMode)
+        return false;
+    static const QStringList camKinds = {
+        QStringLiteral("camera"),
+        QStringLiteral("trails"),
+        QStringLiteral("liquid_chrome"),
+        QStringLiteral("voronoi_glass")
+    };
+    for (const LayerSpec &l : m_doc.layers) {
+        if (!l.enabled)
+            continue;
+        if (!camKinds.contains(l.kind) && l.blendMode == QLatin1String("normal") && l.opacity >= 0.95)
+            return true;
+    }
+    return false;
+}
+
+void Backend::blendOverCamera() {
+    pushUndoSnapshot();
+    m_doc.customCodeMode = false;
+    static const QStringList camKinds = {
+        QStringLiteral("camera"),
+        QStringLiteral("trails"),
+        QStringLiteral("liquid_chrome"),
+        QStringLiteral("voronoi_glass")
+    };
+    bool hasCamBase = false;
+    for (const LayerSpec &l : m_doc.layers) {
+        if (l.enabled && camKinds.contains(l.kind)) {
+            hasCamBase = true;
+            break;
+        }
+    }
+    if (!hasCamBase && m_doc.layers.size() < 6) {
+        m_doc.layers.prepend(ShaderBuilder::defaultLayer(QStringLiteral("camera"), tr("Camera Feed")));
+    }
+    for (int i = 0; i < m_doc.layers.size(); ++i) {
+        LayerSpec &l = m_doc.layers[i];
+        if (!camKinds.contains(l.kind) && l.blendMode == QLatin1String("normal")) {
+            l.blendMode = QStringLiteral("screen");
+            l.opacity = std::min(l.opacity, 0.72);
+        }
+    }
+    m_selectedLayerIndex = int(m_doc.layers.size()) - 1;
+    rebuildCachedShader(true);
+    reportStatus(tr("Blended generative layer over the camera picture using Screen mode."));
 }
 
 void Backend::resetPolish() {
