@@ -29,6 +29,21 @@ ApplicationWindow {
     property int codeFormatTab: 0 // 0 = SnapKam, 1 = Standalone GLES3, 2 = Shadertoy
     property real lastPointerX: -1
     property real lastPointerY: -1
+    property real addPopupX: -1
+    property real addPopupY: -1
+
+    function openAddLayerPopup() {
+        const w = 420
+        const h = 460
+        if (win.lastPointerX > 0 && win.lastPointerY > 0) {
+            win.addPopupX = Math.max(16, Math.min(rootArea.width - w - 16, win.lastPointerX + 12))
+            win.addPopupY = Math.max(58, Math.min(rootArea.height - h - 16, win.lastPointerY - 20))
+        } else {
+            win.addPopupX = (rootArea.width - w) * 0.5
+            win.addPopupY = (rootArea.height - h) * 0.5
+        }
+        win.addLayerPopupVisible = true
+    }
 
     readonly property bool textEditing: activeFocusItem !== null &&
         (activeFocusItem instanceof TextInput || activeFocusItem instanceof TextEdit)
@@ -387,7 +402,12 @@ ApplicationWindow {
                                     flat: true
                                     text: qsTr("+ Add Layer")
                                     font.pixelSize: 12
-                                    onClicked: win.addLayerPopupVisible = !win.addLayerPopupVisible
+                                    onClicked: {
+                                        if (win.addLayerPopupVisible)
+                                            win.addLayerPopupVisible = false
+                                        else
+                                            win.openAddLayerPopup()
+                                    }
                                 }
                             }
 
@@ -1524,16 +1544,21 @@ ApplicationWindow {
                 id: addCard
                 width: 420
                 height: 460
-                x: win.lastPointerX > 0
-                    ? Math.max(16, Math.min(rootArea.width - width - 16, win.lastPointerX - width * 0.3))
+                x: win.addPopupX >= 0
+                    ? Math.max(16, Math.min(rootArea.width - width - 16, win.addPopupX))
                     : (rootArea.width - width) * 0.5
-                y: win.lastPointerY > 0
-                    ? Math.max(58, Math.min(rootArea.height - height - 16, win.lastPointerY - 24))
+                y: win.addPopupY >= 0
+                    ? Math.max(58, Math.min(rootArea.height - height - 16, win.addPopupY))
                     : (rootArea.height - height) * 0.5
                 radius: theme.radius
                 color: "#16161d"
                 border.width: 1
                 border.color: theme.accent
+
+                // Absorb clicks inside the card so margins/scrollbars never dismiss the popup.
+                MouseArea {
+                    anchors.fill: parent
+                }
 
                 ColumnLayout {
                     anchors.fill: parent
@@ -1572,9 +1597,9 @@ ApplicationWindow {
                             Rectangle {
                                 anchors.fill: parent
                                 radius: win.smallRadius
-                                color: "#1f1f29"
+                                color: kindItemMouse.containsMouse ? "#272736" : "#1f1f29"
                                 border.width: 1
-                                border.color: "#2e2e3d"
+                                border.color: kindItemMouse.containsMouse ? theme.accent : "#2e2e3d"
 
                                 ColumnLayout {
                                     anchors.fill: parent
@@ -1596,7 +1621,9 @@ ApplicationWindow {
                                 }
 
                                 MouseArea {
+                                    id: kindItemMouse
                                     anchors.fill: parent
+                                    hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
                                     preventStealing: true
                                     onClicked: {
@@ -1630,6 +1657,8 @@ ApplicationWindow {
                 color: "#16161d"
                 border.width: 1
                 border.color: "#323242"
+
+                MouseArea { anchors.fill: parent }
 
                 ColumnLayout {
                     id: exportCol
@@ -1739,6 +1768,8 @@ ApplicationWindow {
                 color: "#16161d"
                 border.width: 1
                 border.color: theme.accent
+
+                MouseArea { anchors.fill: parent }
 
                 ColumnLayout {
                     id: helpCol
